@@ -2670,7 +2670,34 @@ return (
 
   <>
 
-    <section className="colecoes-2027" aria-label="Coleções Joma 2027">
+    <button
+  type="button"
+  onClick={() => selectCategory("promocoes")}
+  aria-label="Ver ofertas de Natal JomaBasto"
+  style={{
+    display: "block",
+    width: "100vw",
+    maxWidth: "none",
+    marginLeft: "calc(50% - 50vw)",
+    marginRight: "calc(50% - 50vw)",
+    padding: 0,
+    border: 0,
+    background: "transparent",
+    cursor: "pointer",
+    lineHeight: 0
+  }}
+>
+  <img
+    src="/natal-r1000.jpg"
+    alt="Bom Natal JomaBasto — Joma R-1000 Carbon Plate e TR-9 Trail. Ver ofertas."
+    style={{
+      display: "block",
+      width: "100%",
+      height: "auto"
+    }}
+  />
+</button>
+<section className="colecoes-2027" aria-label="Coleções Joma 2027">
       <button type="button" onClick={() => selectCategory("tenis")} aria-label="Ver coleção Ténis">
         <img src="/images/colecoes-2027/challenge-woman.jpg" alt="Challenge Woman" />
       </button>
