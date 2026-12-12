@@ -2687,15 +2687,21 @@ return (
     lineHeight: 0
   }}
 >
-  <img
-    src="/natal-r1000.jpg"
-    alt="Bom Natal JomaBasto — Joma R-1000 Carbon Plate e TR-9 Trail. Ver ofertas."
-    style={{
-      display: "block",
-      width: "100%",
-      height: "auto"
-    }}
-  />
+  <picture>
+    <source
+      media="(max-width: 768px)"
+      srcSet="/natal-r1000mobile.png"
+    />
+    <img
+      src="/natal-r1000.jpg"
+      alt="Bom Natal JomaBasto — Joma R-1000 Carbon Plate e TR-9 Trail. Ver ofertas."
+      style={{
+        display: "block",
+        width: "100%",
+        height: "auto"
+      }}
+    />
+  </picture>
 </button>
 <section className="colecoes-2027" aria-label="Coleções Joma 2027">
       <button type="button" onClick={() => selectCategory("tenis")} aria-label="Ver coleção Ténis">
