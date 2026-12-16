@@ -77,9 +77,9 @@ export default function App() {
 
   const languageFlags = {
     pt: <img src="https://flagcdn.com/w40/pt.png" alt="Português" width="24" height="16" />,
-    fr: <img src="https://flagcdn.com/w40/fr.png" alt="Français" width="24" height="16" />,
+    fr: <img src="https://flagcdn.com/w40/fr.png" alt="Fran&ccedil;ais" width="24" height="16" />,
     de: <img src="https://flagcdn.com/w40/de.png" alt="Deutsch" width="24" height="16" />,
-    es: <img src="https://flagcdn.com/w40/es.png" alt="Español" width="24" height="16" />,
+    es: <img src="https://flagcdn.com/w40/es.png" alt="Espa&ntilde;ol" width="24" height="16" />,
     en: <img src="https://flagcdn.com/w40/gb.png" alt="English" width="24" height="16" />
   };
 
@@ -816,7 +816,7 @@ const handleSave = async () => {
 
 
 
-  // PRODUTO ABERTO ATRAVÉS DA URL
+  // PRODUTO ABERTO ATRAV&Eacute;S DA URL
 
   const productIdFromUrl = window.location.pathname.startsWith("/produto/")
 
@@ -1971,9 +1971,9 @@ return (
               {languageMenuOpen && (
                 <div className="language-dropdown">
                   <button type="button" className="language-flag" onClick={() => changeLanguage("pt")} aria-label="Português" title="Português">{languageFlags.pt}</button>
-                  <button type="button" className="language-flag" onClick={() => changeLanguage("fr")} aria-label="Français" title="Français">{languageFlags.fr}</button>
+                  <button type="button" className="language-flag" onClick={() => changeLanguage("fr")} aria-label="Fran&ccedil;ais" title="Fran&ccedil;ais">{languageFlags.fr}</button>
                   <button type="button" className="language-flag" onClick={() => changeLanguage("de")} aria-label="Deutsch" title="Deutsch">{languageFlags.de}</button>
-                  <button type="button" className="language-flag" onClick={() => changeLanguage("es")} aria-label="Español" title="Español">{languageFlags.es}</button>
+                  <button type="button" className="language-flag" onClick={() => changeLanguage("es")} aria-label="Espa&ntilde;ol" title="Espa&ntilde;ol">{languageFlags.es}</button>
                   <button type="button" className="language-flag" onClick={() => changeLanguage("en")} aria-label="English" title="English">{languageFlags.en}</button>
                 </div>
               )}
@@ -2130,7 +2130,7 @@ return (
 
 >
 
-  Terminar sessão
+  Terminar sess&atilde;o
 
 </button>
 
@@ -2673,13 +2673,14 @@ return (
     <button
   type="button"
   onClick={() => selectCategory("promocoes")}
+  className="natal-poster-button"
   aria-label="Ver ofertas de Natal JomaBasto"
   style={{
     display: "block",
-    width: "100vw",
+    width: "calc(100vw - 24px)",
     maxWidth: "none",
-    marginLeft: "calc(50% - 50vw)",
-    marginRight: "calc(50% - 50vw)",
+    marginLeft: "calc(50% - 50vw + 12px)",
+    marginRight: "calc(50% - 50vw + 12px)",
     padding: 0,
     border: 0,
     background: "transparent",
@@ -2694,7 +2695,7 @@ return (
     />
     <img
       src="/natal-r1000.jpg"
-      alt="Bom Natal JomaBasto — Joma R-1000 Carbon Plate e TR-9 Trail. Ver ofertas."
+      alt="Bom Natal JomaBasto &mdash; Joma R-1000 Carbon Plate e TR-9 Trail. Ver ofertas."
       style={{
         display: "block",
         width: "100%",
@@ -2703,7 +2704,8 @@ return (
     />
   </picture>
 </button>
-<section className="colecoes-2027" aria-label="Coleções Joma 2027">
+<div className="natal-mensagem-alternada"><span className="natal-frase natal-frase-desktop">A JomaBasto deseja a todos um Feliz Natal e um Próspero Ano Novo 2027</span><span className="natal-frase natal-frase-mobile natal-frase-1">A JomaBasto deseja a todos um Feliz Natal</span><span className="natal-frase natal-frase-mobile natal-frase-2">e um Próspero Ano Novo 2027</span></div>
+    <section className="colecoes-2027" aria-label="Coleções Joma 2027">
       <button type="button" onClick={() => selectCategory("tenis")} aria-label="Ver coleção Ténis">
         <img src="/images/colecoes-2027/challenge-woman.jpg" alt="Challenge Woman" />
       </button>
@@ -2728,14 +2730,6 @@ return (
       <button type="button" onClick={() => selectCategory("acessorios")} aria-label="Ver coleção Acessórios">
         <img src="/images/colecoes-2027/accesorios-tw27.jpg" alt="Acessórios TW27" />
       </button>
-    </section>
-    <section className="natal-2027-bar" aria-label="Campanha de Natal JomaBasto">
-      <div className="natal-2027-linha-principal">
-        <strong>BOM NATAL E BOM ANO DE 2027!</strong>
-        <span>10% DE DESCONTO EM TODOS OS ARTIGOS</span>
-        <strong className="natal-2027-codigo">JoBasto10</strong>
-      </div>
-      <p>Boas Festas! Obrigado por fazer parte da família JomaBasto Store. Que 2027 seja um ano cheio de alegria, saúde e novas conquistas!</p>
     </section>
     {/* HERO */}
 <div className="ofertas-semana-bar" role="link" tabIndex="0" onClick={() => selectCategory("promocoes")} onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === "Enter" || e.key === " ") selectCategory("promocoes"); }}>
@@ -2942,7 +2936,7 @@ return (
           <h2>Loja Oficial JomaBasto em Portugal</h2>
 
           <p>
-            A <strong>JomaBasto Store</strong> é revendedora oficial da <strong>Joma</strong> em Portugal,
+            A <strong>JomaBasto Store</strong> &eacute; revendedora oficial da <strong>Joma</strong> em Portugal,
             com <strong>sapatilhas, vestuário e acessórios</strong> para <strong>Running, Trail, Futebol, Turf, Futsal, Andebol, Voleibol, Basquetebol, Ténis, Padel, Casual, Caminhada e Ciclismo</strong>.
           </p>
 
@@ -2987,7 +2981,7 @@ return (
 
       <div className="home-section-divider home-block-divider">
         <strong>JOMA BASTO</strong>
-        <span>DESPORTO · PERFORMANCE · PAIXÃO</span>
+        <span>DESPORTO &middot; PERFORMANCE &middot; PAIX&Atilde;O</span>
         <small>Equipamento para cada desafio.</small>
       </div>
 
@@ -3020,8 +3014,8 @@ return (
 
       <div className="home-poster-intro home-block-tenis-intro">
         <div>
-          <strong>TÉNIS</strong>
-          <small>Precisão em cada ponto.</small>
+          <strong>T&Eacute;NIS</strong>
+          <small>Precis&atilde;o em cada ponto.</small>
         </div>
         <div>
           <strong>PADEL</strong>
@@ -3113,7 +3107,7 @@ return (
 
             <input
 
-              placeholder="Preço"
+              placeholder="Pre&ccedil;o"
 
               value={form.price}
 
@@ -3127,7 +3121,7 @@ return (
 
   type="number"
 
-  placeholder="Preço PROMOÇÃO (opcional)"
+  placeholder="Pre&ccedil;o PROMOÇÃO (opcional)"
 
   value={form.promoPrice || ""}
 
@@ -3319,11 +3313,11 @@ return (
 
         <option value="mochilas">Mochilas</option>
 
-        <option value="bones">Bonés</option>
+        <option value="bones">Bon&eacute;s</option>
 
         <option value="trail-running">Trail/Running</option>
 
-        <option value="verao">Verão</option>
+        <option value="verao">Ver&atilde;o</option>
 
         <option value="outros">Outros</option>
 
@@ -3492,7 +3486,7 @@ return (
 
             <textarea
 
-              placeholder="Descrição"
+              placeholder="Descri&ccedil;&atilde;o"
 
               value={form.description}
 
@@ -3910,9 +3904,9 @@ return (
   <div className="faq-list">
     <button type="button" className="faq-close" aria-label="Fechar Perguntas Frequentes" onClick={(e) => { e.currentTarget.closest("details").open = false; }}>&times;</button>
     <div className="faq-item">
-      <h3>Os produtos Joma são originais?</h3>
+      <h3>Os produtos Joma s&atilde;o originais?</h3>
       <p>
-        Sim. A JomaBasto Store é revendedora oficial da Joma em Portugal e
+        Sim. A JomaBasto Store &eacute; revendedora oficial da Joma em Portugal e
         comercializa exclusivamente produtos originais da marca.
       </p>
     </div>
@@ -3920,8 +3914,8 @@ return (
     <div className="faq-item">
       <h3>Quanto tempo demora a entrega?</h3>
       <p>
-        As encomendas são expedidas rapidamente através dos CTT, com entrega
-        normalmente entre 3 a 8 dias úteis em Portugal Continental.
+        As encomendas s&atilde;o expedidas rapidamente atrav&eacute;s dos CTT, com entrega
+        normalmente entre 3 a 8 dias &uacute;teis em Portugal Continental.
       </p>
     </div>
 
@@ -3934,9 +3928,9 @@ return (
     </div>
 
     <div className="faq-item">
-      <h3>Os portes são gratuitos?</h3>
+      <h3>Os portes s&atilde;o gratuitos?</h3>
       <p>
-        Sim. Os portes são gratuitos para encomendas superiores a 70 €.
+        Sim. Os portes s&atilde;o gratuitos para encomendas superiores a 70 &euro;.
       </p>
     </div>
   </div>
@@ -3953,7 +3947,7 @@ return (
         window.scrollTo({ top: 0, behavior: "smooth" });
       }}
     >
-      ← Voltar à Home Page
+      ← Voltar à loja
     </button>
   )}
 <div className={`products-grid ${category === "all" ? "hide-home-products" : ""}`}>
@@ -4040,7 +4034,7 @@ return (
 
     <span className="price-inline">
 
-      {p.price} €
+      {p.price} &euro;
 
     </span>
 
@@ -4060,7 +4054,7 @@ return (
 
       <p className="old-price">
 
-        {p.price} €
+        {p.price} &euro;
 
       </p>
 
@@ -4068,7 +4062,7 @@ return (
 
       <p className="promo-price">
 
-        {p.promoPrice} €
+        {p.promoPrice} &euro;
 
       </p>
 
@@ -4230,7 +4224,7 @@ return (
 
   <p>{item.name}</p>
 
-  <p>{item.price} €</p>
+  <p>{item.price} &euro;</p>
 
 </div>
 
@@ -4307,7 +4301,7 @@ return (
 
     <p>{item.name}</p>
 
-    <p>{item.price} €</p>
+    <p>{item.price} &euro;</p>
 
 
 
@@ -4406,7 +4400,7 @@ return (
 {cupaoAtivo && (
   <div style={{ margin: "16px 0", padding: "12px", border: "1px solid #ddd", borderRadius: "8px" }}>
     <label htmlFor="cupao-carrinho" style={{ display: "block", marginBottom: "8px", fontWeight: "bold" }}>
-      Código promocional
+      C&oacute;digo promocional
     </label>
     <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
       <input
@@ -4443,7 +4437,7 @@ return (
 
 <p>
 
-  <strong>{t("subtotal")}:</strong> {cartTotal.toFixed(2)} €
+  <strong>{t("subtotal")}:</strong> {cartTotal.toFixed(2)} &euro;
 
 </p>
 
@@ -4470,11 +4464,11 @@ return (
 
 {cupaoValidado && Number(cupaoValidado.desconto) > 0 && (
   <p style={{ color: "#238636" }}>
-    Desconto ({cupaoValidado.percentagem}%): -{cupaoValidado.desconto.toFixed(2)} €
+    Desconto ({cupaoValidado.percentagem}%): -{cupaoValidado.desconto.toFixed(2)} &euro;
   </p>
 )}
 
-<h3>{t("total")}: {totalComCupao.toFixed(2)} €</h3>
+<h3>{t("total")}: {totalComCupao.toFixed(2)} &euro;</h3>
 
 
 
@@ -5036,7 +5030,7 @@ ${selectedSize ? `Tamanho: ${selectedSize}` : ""}`;
 
       >
 
-        Terminar sessão
+        Terminar sess&atilde;o
 
       </button>
 
@@ -5089,7 +5083,7 @@ ${selectedSize ? `Tamanho: ${selectedSize}` : ""}`;
 
   <h5>Portes</h5>
 
-  <p>Grátis acima de 70 €</p>
+  <p>Grátis acima de 70 &euro;</p>
 
 </div>
 
@@ -5195,11 +5189,11 @@ ${selectedSize ? `Tamanho: ${selectedSize}` : ""}`;
 
       <a href="/avisos-legais">Avisos Legais</a>
 
-      <a href="/politica-de-privacidade">Política de Privacidade</a>
+      <a href="/politica-de-privacidade">Pol&iacute;tica de Privacidade</a>
 
-      <a className="footer-cookie-settings" href="/politica-de-cookies">Política de Cookies</a>
+      <a className="footer-cookie-settings" href="/politica-de-cookies">Pol&iacute;tica de Cookies</a>
 
-      <a href="/politica-de-devolucoes">Política de Devoluções e Trocas</a>
+      <a href="/politica-de-devolucoes">Pol&iacute;tica de Devolu&ccedil;&otilde;es e Trocas</a>
 
       <span className="footer-cookie-separator">|</span>
 
@@ -5316,22 +5310,22 @@ ${selectedSize ? `Tamanho: ${selectedSize}` : ""}`;
       {activeInfoModal === "contacto" && (
         <>
           <h2 id="info-modal-title">Contacto</h2>
-          <p>Estamos disponíveis para ajudar com as suas encomendas, produtos e outras questões.</p>
+          <p>Estamos dispon&#237;veis para ajudar com as suas encomendas, produtos e outras questões.</p>
           <h3>Fale connosco</h3>
           <p><strong>Email:</strong> <a href="mailto:apoio@jomabasto.com">apoio@jomabasto.com</a></p>
           <p><strong>Horário de atendimento:</strong> dias úteis, das 09:00 às 18:00.</p>
           <h3>Perguntas frequentes</h3>
-          <h4>Os produtos Joma são originais?</h4>
-          <p>Sim. A JomaBasto Store é revendedora oficial da Joma em Portugal e comercializa exclusivamente produtos originais da marca.</p>
+          <h4>Os produtos Joma s&atilde;o originais?</h4>
+          <p>Sim. A JomaBasto Store &eacute; revendedora oficial da Joma em Portugal e comercializa exclusivamente produtos originais da marca.</p>
 
           <h4>Quanto tempo demora a entrega?</h4>
-          <p>As encomendas são expedidas rapidamente através dos CTT, com entrega normalmente entre 3 a 8 dias úteis em Portugal Continental.</p>
+          <p>As encomendas s&atilde;o expedidas rapidamente atrav&eacute;s dos CTT, com entrega normalmente entre 3 a 8 dias &uacute;teis em Portugal Continental.</p>
 
           <h4>Posso trocar ou devolver um artigo?</h4>
           <p>Sim. Dispõe de até 15 dias para solicitar a troca ou devolução, de acordo com a nossa política de trocas.</p>
 
-          <h4>Os portes são gratuitos?</h4>
-          <p>Sim. Os portes são gratuitos para encomendas superiores a 70 €.</p>
+          <h4>Os portes s&atilde;o gratuitos?</h4>
+          <p>Sim. Os portes s&atilde;o gratuitos para encomendas superiores a 70 &euro;.</p>
         </>
       )}
 
