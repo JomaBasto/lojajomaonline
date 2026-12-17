@@ -4,6 +4,17 @@ import { useTranslation } from "react-i18next";
 import Player from "@vimeo/player";
 
 const API_URL = API_URL_CONFIG || "https://jomabasto-backend.onrender.com";
+
+const COLECOES_2027 = [
+  { id: "tenis", imagem: "/images/colecoes-2027/challenge-woman.jpg", alt: "Challenge Woman" },
+  { id: "homem-caminhada", imagem: "/images/colecoes-2027/explorer-man.jpg", alt: "Explorer Man" },
+  { id: "crianca", imagem: "/images/colecoes-2027/kids-junior.jpg", alt: "Kids Junior" },
+  { id: "running", imagem: "/images/colecoes-2027/running-2027.jpg", alt: "Running 2027" },
+  { id: "basquetebol", imagem: "/images/colecoes-2027/basket-2027.jpg", alt: "Basket 2027" },
+  { id: "voleibol", imagem: "/images/colecoes-2027/volley-2027.jpg", alt: "Volley 2027" },
+  { id: "textil", imagem: "/images/colecoes-2027/training-2027.jpg", alt: "Training 2027" },
+  { id: "acessorios", imagem: "/images/colecoes-2027/accesorios-tw27.jpg", alt: "Acessórios TW27" }
+];
 const getHighQualityImage = (url) => {
   if (typeof url !== "string") return url;
   return url.replace(/_large\.jpg$/i, ".jpg");
@@ -230,6 +241,34 @@ setLogged(false);
 const [user, setUser] = useState(null);
 
 const [isAdmin, setIsAdmin] = useState(false);
+
+const [ordemColecoes, setOrdemColecoes] = useState(
+  COLECOES_2027.map(colecao => colecao.id)
+);
+const [colecaoArrastada, setColecaoArrastada] = useState(null);
+const colecaoArrastadaRef = useRef(false);
+
+useEffect(() => {
+  let ativo = true;
+
+  fetch(`${API_URL}/colecoes/ordem`)
+    .then(resposta => {
+      if (!resposta.ok) throw new Error("Não foi possível carregar a ordem.");
+      return resposta.json();
+    })
+    .then(dados => {
+      if (ativo && Array.isArray(dados.ordem)) {
+        setOrdemColecoes(dados.ordem);
+      }
+    })
+    .catch(erro => {
+      console.error("Erro ao carregar ordem das coleções:", erro);
+    });
+
+  return () => {
+    ativo = false;
+  };
+}, []);
 
 const [showRegister, setShowRegister] = useState(false);
 
@@ -1596,6 +1635,44 @@ return (
       alert("Nao foi possivel guardar a ordem. A alteracao foi revertida.");
     }
   };
+  const handleColecaoDrop = async (targetId) => {
+    const sourceId = colecaoArrastada;
+
+    if (!isAdmin || !sourceId || sourceId === targetId) return;
+
+    const anterior = [...ordemColecoes];
+    const novaOrdem = [...ordemColecoes];
+    const origem = novaOrdem.indexOf(sourceId);
+    const destino = novaOrdem.indexOf(targetId);
+
+    if (origem < 0 || destino < 0) return;
+
+    const [movida] = novaOrdem.splice(origem, 1);
+    novaOrdem.splice(destino, 0, movida);
+
+    setOrdemColecoes(novaOrdem);
+    setColecaoArrastada(null);
+
+    try {
+      const resposta = await fetch(`${API_URL}/colecoes/ordem`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${localStorage.getItem("token")}`
+        },
+        body: JSON.stringify({ ordem: novaOrdem })
+      });
+
+      if (!resposta.ok) {
+        const detalhe = await resposta.text();
+        throw new Error(`HTTP ${resposta.status}: ${detalhe}`);
+      }
+    } catch (erro) {
+      console.error("Erro ao guardar a ordem das coleções:", erro);
+      setOrdemColecoes(anterior);
+      alert("Não foi possível guardar a ordem das coleções. A disposição anterior foi reposta.");
+    }
+  };
   const sortedProducts = [...filteredProducts].sort((a, b) => {
     if (!sortOption || sortOption === "relevant") return 0;
 
@@ -2702,30 +2779,61 @@ return (
 </button>
 <div className="natal-mensagem-alternada"><span className="natal-frase natal-frase-desktop">A JomaBasto deseja a todos um Feliz Natal e um Próspero Ano Novo 2027</span><span className="natal-frase natal-frase-mobile natal-frase-1">A JomaBasto deseja a todos um Feliz Natal</span><span className="natal-frase natal-frase-mobile natal-frase-2">e um Próspero Ano Novo 2027</span></div>
     <section className="colecoes-2027" aria-label="Coleções Joma 2027">
-      <button type="button" onClick={() => selectCategory("tenis")} aria-label="Ver coleção Ténis">
-        <img src="/images/colecoes-2027/challenge-woman.jpg" alt="Challenge Woman" />
-      </button>
-      <button type="button" onClick={() => selectCategory("homem-caminhada")} aria-label="Ver coleção Caminhada Homem">
-        <img src="/images/colecoes-2027/explorer-man.jpg" alt="Explorer Man" />
-      </button>
-      <button type="button" onClick={() => selectCategory("crianca")} aria-label="Ver coleção Criança">
-        <img src="/images/colecoes-2027/kids-junior.jpg" alt="Kids Junior" />
-      </button>
-      <button type="button" onClick={() => selectCategory("running")} aria-label="Ver coleção Running">
-        <img src="/images/colecoes-2027/running-2027.jpg" alt="Running 2027" />
-      </button>
-      <button type="button" onClick={() => selectCategory("basquetebol")} aria-label="Ver coleção Basquetebol">
-        <img src="/images/colecoes-2027/basket-2027.jpg" alt="Basket 2027" />
-      </button>
-      <button type="button" onClick={() => selectCategory("voleibol")} aria-label="Ver coleção Voleibol">
-        <img src="/images/colecoes-2027/volley-2027.jpg" alt="Volley 2027" />
-      </button>
-      <button type="button" onClick={() => selectCategory("textil")} aria-label="Ver coleção Têxtil">
-        <img src="/images/colecoes-2027/training-2027.jpg" alt="Training 2027" />
-      </button>
-      <button type="button" onClick={() => selectCategory("acessorios")} aria-label="Ver coleção Acessórios">
-        <img src="/images/colecoes-2027/accesorios-tw27.jpg" alt="Acessórios TW27" />
-      </button>
+      {ordemColecoes.map(id => {
+        const colecao = COLECOES_2027.find(item => item.id === id);
+        if (!colecao) return null;
+
+        return (
+          <button
+            key={colecao.id}
+            type="button"
+            draggable={isAdmin}
+            onDragStart={(e) => {
+              if (!isAdmin) {
+                e.preventDefault();
+                return;
+              }
+
+              setColecaoArrastada(colecao.id);
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", colecao.id);
+            }}
+            onDragOver={(e) => {
+              if (isAdmin && colecaoArrastada) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "move";
+              }
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (isAdmin) {
+                colecaoArrastadaRef.current = true;
+                handleColecaoDrop(colecao.id);
+                window.setTimeout(() => {
+                  colecaoArrastadaRef.current = false;
+                }, 500);
+              }
+            }}
+            onDragEnd={() => {
+              setColecaoArrastada(null);
+            }}
+            onClick={() => {
+              if (isAdmin && colecaoArrastadaRef.current) {
+                colecaoArrastadaRef.current = false;
+                return;
+              }
+              selectCategory(colecao.id);
+            }}
+            aria-label={`Ver coleção ${colecao.alt}`}
+            style={{
+              cursor: isAdmin ? "grab" : "pointer",
+              opacity: colecaoArrastada === colecao.id ? 0.45 : 1
+            }}
+          >
+            <img src={colecao.imagem} alt={colecao.alt} />
+          </button>
+        );
+      })}
     </section>
     {/* HERO */}
 <div className="ofertas-semana-bar" role="link" tabIndex="0" onClick={() => selectCategory("promocoes")} onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === "Enter" || e.key === " ") selectCategory("promocoes"); }}>

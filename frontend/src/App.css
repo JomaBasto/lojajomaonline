@@ -8065,3 +8065,37 @@ body {
 }}
 
 .natal-mensagem-alternada .natal-frase-2 { animation-delay: 4s; }
+
+/* Afinação mobile da mensagem de Natal */
+@media (max-width: 768px) {
+  .natal-mensagem-alternada {
+    font-size: clamp(14px, 4.2vw, 19px);
+    min-height: 1.8em;
+    margin-top: 6px;
+    margin-bottom: 0;
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+
+  .colecoes-2027 {
+    padding-top: 4px;
+  }
+}
+/* Aproximar o poster das margens laterais em mobile */
+@media (max-width: 768px) {
+  .natal-poster-button {
+    margin-left: calc(50% - 50vw + 4px) !important;
+    margin-right: calc(50% - 50vw + 4px) !important;
+  }
+}
+/* Corrige a largura e centraliza o poster em mobile */
+@media (max-width: 768px) {
+  .natal-poster-button {
+    display: block !important;
+    width: calc(100vw - 8px) !important;
+    max-width: none !important;
+    margin-left: calc(50% - 50vw + 4px) !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+}

@@ -21,6 +21,7 @@ import Produto from "./models/Produto.js";
 import User from "./models/User.js";
 import Encomenda from "./models/Encomenda.js";
 import Avaliacao from "./models/Avaliacao.js";
+import ConfiguracaoSite from "./models/ConfiguracaoSite.js";
 import { verifyToken, isAdmin } from "./middleware/auth.js";
 import bcrypt from "bcryptjs";
 import { readFileSync } from "node:fs";
@@ -234,6 +235,50 @@ app.put("/produtos/ordem", verifyToken, isAdmin, async (req, res) => {
     res.status(500).json({ error: "Erro ao guardar ordem dos produtos." });
   }
 });
+
+const COLECOES_ORDEM_PADRAO = [
+  "tenis", "homem-caminhada", "crianca", "running",
+  "basquetebol", "voleibol", "textil", "acessorios"
+];
+
+app.get("/colecoes/ordem", async (req, res) => {
+  try {
+    const configuracao = await ConfiguracaoSite.findOne({ chave: "ordem-colecoes" });
+    const ordem = configuracao?.ordemColecoes;
+    const valida = Array.isArray(ordem) &&
+      ordem.length === COLECOES_ORDEM_PADRAO.length &&
+      new Set(ordem).size === COLECOES_ORDEM_PADRAO.length &&
+      ordem.every(id => COLECOES_ORDEM_PADRAO.includes(id));
+    res.json({ ordem: valida ? ordem : COLECOES_ORDEM_PADRAO });
+  } catch (err) {
+    console.error("Erro ao consultar ordem das colecoes:", err);
+    res.status(500).json({ error: "Erro ao consultar ordem das colecoes." });
+  }
+});
+
+app.put("/colecoes/ordem", verifyToken, isAdmin, async (req, res) => {
+  try {
+    const { ordem } = req.body;
+    if (
+      !Array.isArray(ordem) ||
+      ordem.length !== COLECOES_ORDEM_PADRAO.length ||
+      new Set(ordem).size !== COLECOES_ORDEM_PADRAO.length ||
+      !ordem.every(id => COLECOES_ORDEM_PADRAO.includes(id))
+    ) {
+      return res.status(400).json({ error: "A ordem das colecoes e invalida." });
+    }
+    await ConfiguracaoSite.findOneAndUpdate(
+      { chave: "ordem-colecoes" },
+      { $set: { ordemColecoes: ordem } },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+    res.json({ success: true, ordem });
+  } catch (err) {
+    console.error("Erro ao guardar ordem das colecoes:", err);
+    res.status(500).json({ error: "Erro ao guardar ordem das colecoes." });
+  }
+});
+
 app.put("/produtos/:id", verifyToken, isAdmin, async (req, res) => {
   try {
     console.log("DADOS RECEBIDOS:", req.body);
