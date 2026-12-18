@@ -2766,6 +2766,7 @@ return (
   }}
 >
   <picture>
+    <source media="(max-width: 768px)" srcSet="/natal-r1000mobile.png" />
     <img
       src="/natal-r1000.jpg"
       alt="Bom Natal JomaBasto &mdash; Joma R-1000 Carbon Plate e TR-9 Trail. Ver ofertas."
