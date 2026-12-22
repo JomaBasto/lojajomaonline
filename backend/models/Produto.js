@@ -17,6 +17,11 @@ const produtoSchema = new mongoose.Schema({
   category: String,
   description: String,
   sizes: [String],
+  stockBySize: [{
+    _id: false,
+    size: { type: String, trim: true },
+    stock: { type: Number, min: 0, default: 0 }
+  }],
 
   ordem: { type: Number, index: true },
   promocao: {

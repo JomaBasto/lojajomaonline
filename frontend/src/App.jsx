@@ -209,6 +209,63 @@ const [sizeFilterOpen, setSizeFilterOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
 
   const [showForm, setShowForm] = useState(false);
+  const [showJomaImporter, setShowJomaImporter] = useState(false);
+  const [jomaImportText, setJomaImportText] = useState("");
+  const [jomaImportResult, setJomaImportResult] = useState(null);
+  const [jomaImportLoading, setJomaImportLoading] = useState(false);
+
+  useEffect(() => {
+    const receberProdutoJoma = (event) => {
+      if (
+        event.source !== window ||
+        event.origin !== window.location.origin ||
+        event.data?.origem !== "JOMABASTO_EXTENSION" ||
+        event.data?.tipo !== "PRODUTO_JOMA_RECEBIDO"
+      ) return;
+
+      const produto = event.data.produto;
+      if (!produto || !produto.referencia || !produto.nome) return;
+
+      const precoRevendedor = Number(produto.precoRevendedor);
+      if (!Number.isFinite(precoRevendedor) || precoRevendedor < 0) {
+        setJomaImportResult({ erro: "O preço de revendedor não foi identificado." });
+        return;
+      }
+
+      const tamanhosComStock = Array.isArray(produto.tamanhos)
+        ? produto.tamanhos
+        : [];
+
+      const produtoImportar = {
+        name: produto.nome,
+        reference: produto.referencia,
+        description: produto.descricao || "",
+        precoRevendedor,
+        price: Number(produto.precoVendaSugerido) ||
+          Math.round(precoRevendedor * 2 * 100) / 100,
+        images: Array.isArray(produto.imagens)
+          ? produto.imagens.filter(url => typeof url === "string" && url.startsWith("https://")).slice(0, 4)
+          : [],
+        sizes: tamanhosComStock.map(item => String(item.tamanho)),
+        stockBySize: tamanhosComStock.map(item => ({
+          size: String(item.tamanho),
+          stock: Number(item.stock) || 0
+        })),
+        category: ""
+      };
+
+      setJomaImportText("");
+      setJomaImportResult({
+        produtos: [produtoImportar],
+        criados: [],
+        erros: []
+      });
+      setShowJomaImporter(true);
+    };
+
+    window.addEventListener("message", receberProdutoJoma);
+    return () => window.removeEventListener("message", receberProdutoJoma);
+  }, []);
 
   const [logged, setLogged] = useState(false);
 
@@ -576,7 +633,7 @@ useEffect(() => {
   const [cupaoErro, setCupaoErro] = useState("");
   const [aValidarCupao, setAValidarCupao] = useState(false);
   useEffect(() => {
-    fetch("https://jomabasto-backend.onrender.com/coupon-status")
+    fetch(`${API_URL}/coupon-status`)
       .then((res) => {
         if (!res.ok) throw new Error("Campanha indisponível");
         return res.json();
@@ -725,7 +782,7 @@ const validarCupaoCarrinho = async () => {
   setCupaoValidado(null);
 
   try {
-    const res = await fetch("https://jomabasto-backend.onrender.com/validate-coupon", {
+    const res = await fetch(`${API_URL}/validate-coupon`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ items: cart, codigoCupao }),
@@ -871,7 +928,7 @@ const handleSave = async () => {
 
     try {
 
-      const res = await fetch("https://jomabasto-backend.onrender.com/produtos");
+      const res = await fetch(`${API_URL}/produtos`);
 
 
 
@@ -975,7 +1032,7 @@ const deleteProduct = async (id) => {
 
     const res = await fetch(
 
-      `https://jomabasto-backend.onrender.com/produtos/${id}`,
+      `${API_URL}/produtos/${id}`,
 
       {
 
@@ -1043,7 +1100,7 @@ const deleteProduct = async (id) => {
 
 const newPromoPrice = prompt(
 
-  "Preço promocional (deixe vazio se Não existir):",
+  "Preço promocional (deixe vazio se não existir):",
 
   product.promoPrice || ""
 
@@ -1093,7 +1150,7 @@ console.log("TAMANHOS ESCOLHIDOS:", newSizes);
 
     
 
-    await fetch(`https://jomabasto-backend.onrender.com/produtos/${product._id}`, {
+    const respostaEdicao = await fetch(`${API_URL}/produtos/${product._id}`, {
 
   method: "PUT",
 
@@ -1407,6 +1464,99 @@ console.log("SUBCATEGORY:", subCategory);
 
 
 
+  const prepararImportacaoJoma = () => {
+    try {
+      const blocos = jomaImportText.trim().split(/\r?\n\s*\r?\n/);
+      const produtosImportar = blocos.filter(Boolean).map(bloco => {
+        const campos = {};
+        bloco.split(/\r?\n/).forEach(linha => {
+          const separador = linha.indexOf(":");
+          if (separador === -1) return;
+          const chave = linha.slice(0, separador).trim().toLowerCase();
+          const valor = linha.slice(separador + 1).trim();
+          campos[chave] = valor;
+        });
+
+        const obter = (...nomes) => {
+          for (const nome of nomes) {
+            if (campos[nome] !== undefined) return campos[nome];
+          }
+          return "";
+        };
+
+        const precoRevendedor = Number(
+          obter("preço revendedor", "preco revendedor").replace(",", ".")
+        );
+        const precoVendaTexto = obter("preço venda", "preco venda");
+
+        return {
+          name: obter("nome"),
+          reference: obter("referência", "referencia"),
+          description: obter("descrição", "descricao"),
+          precoRevendedor,
+          price: precoVendaTexto
+            ? Number(precoVendaTexto.replace(",", "."))
+            : Math.round(precoRevendedor * 2 * 100) / 100,
+          images: obter("imagens").split(",").map(x => x.trim()).filter(Boolean),
+          sizes: obter("tamanhos").split(",").map(x => x.trim()).filter(Boolean),
+          category: obter("categoria")
+        };
+      });
+
+      if (!produtosImportar.length || produtosImportar.some(p =>
+        !p.name || !p.reference ||
+        !Number.isFinite(p.precoRevendedor) || p.precoRevendedor < 0 ||
+        !Number.isFinite(p.price) || p.price < 0
+      )) {
+        throw new Error("Verifica os nomes, referências e preços dos produtos.");
+      }
+
+      setJomaImportResult({ produtos: produtosImportar, criados: [], erros: [] });
+    } catch (error) {
+      setJomaImportResult({ erro: error.message });
+    }
+  };
+
+  const importarProdutosJoma = async () => {
+    if (!jomaImportResult?.produtos?.length) return;
+
+    setJomaImportLoading(true);
+    try {
+      const resposta = await fetch(`${API_URL}/admin/importador/lote`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`
+        },
+        body: JSON.stringify({
+          produtos: jomaImportResult.produtos.map(produto => ({
+            ...produto,
+            category: produto.subCategory
+              ? `${produto.mainCategory}-${produto.subCategory}`.toLowerCase()
+              : produto.mainCategory.toLowerCase()
+          }))
+        })
+      });
+
+      const dados = await resposta.json();
+      if (!resposta.ok) {
+        throw new Error(dados.message || "Não foi possível importar os produtos.");
+      }
+
+      setJomaImportResult({
+        ...jomaImportResult,
+        criados: dados.criados || [],
+        erros: dados.erros || []
+      });
+    } catch (error) {
+      setJomaImportResult({
+        ...jomaImportResult,
+        erro: error.message
+      });
+    } finally {
+      setJomaImportLoading(false);
+    }
+  };
   // FILTRO
 
   const availableSizes = Array.from(
@@ -1615,7 +1765,7 @@ return (
     setDraggedProductId(null);
 
     try {
-      const resposta = await fetch("https://jomabasto-backend.onrender.com/produtos/ordem", {
+      const resposta = await fetch(`${API_URL}/produtos/ordem`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -1885,7 +2035,7 @@ return (
 
   try {
 
-    const res = await fetch("https://jomabasto-backend.onrender.com/encomendas", {
+    const res = await fetch(`${API_URL}/encomendas`, {
 
       method: "POST",
 
@@ -1965,7 +2115,7 @@ return (
       }}
     >
       <span>OFERTAS DA SEMANA</span>
-      <strong>VER OFERTAS →</strong>
+      <strong>VER OFERTAS ←</strong>
     </div><div className="announcement-center">
     <span>{t("freeShipping")}</span>
     <span>{t("easyReturns")}</span>
@@ -3163,20 +3313,172 @@ return (
 
 
         {isAdmin && (
-
-  <button onClick={() => setShowForm(!showForm)}>
-
-    {showForm ? "Fechar" : "+ Adicionar Produto"}
-
-  </button>
-
+  <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+    <button onClick={() => setShowForm(!showForm)}>
+      {showForm ? "Fechar" : "+ Adicionar Produto"}
+    </button>
+    <button onClick={() => setShowJomaImporter(!showJomaImporter)}>
+      {showJomaImporter ? "Fechar Importador" : "Importar Produtos Joma"}
+    </button>
+  </div>
 )}
 
 
+{showJomaImporter && (
+  <div className="form" style={{ marginTop: 12, padding: 14 }}>
+    <h3>Importar Produtos Joma</h3>
+    <p>Recebe os produtos pela extensão ou cola os dados manualmente.</p>
 
+    <textarea
+      rows={5}
+      style={{ width: "100%", boxSizing: "border-box" }}
+      placeholder={"Nome: Produto\nReferência: REF123\nPreço revendedor: 50\nPreço venda: 100\nImagens: https://exemplo.pt/imagem.jpg\nTamanhos: 40,41,42"}
+      value={jomaImportText}
+      onChange={(e) => {
+        setJomaImportText(e.target.value);
+        setJomaImportResult(null);
+      }}
+    />
 
+    <button type="button" onClick={prepararImportacaoJoma}>
+      Pré-visualizar produtos
+    </button>
 
-        {showForm && (
+    {jomaImportResult?.erro && (
+      <p style={{ color: "red" }}>{jomaImportResult.erro}</p>
+    )}
+
+    {jomaImportResult?.produtos && (
+      <div style={{ marginTop: 12 }}>
+        <h4>Pré-visualização ({jomaImportResult.produtos.length})</h4>
+
+        {jomaImportResult.produtos.map((produto, index) => {
+          const subcategorias = {
+            homem: ["running", "trail", "futebol", "turf", "futsal", "andebol", "voleibol", "basquetebol", "tenis", "padel", "casual", "caminhada", "ciclismo"],
+            mulher: ["running", "trail", "futebol", "turf", "casual", "caminhada", "ciclismo", "futsal", "andebol", "voleibol", "basquetebol", "tenis", "padel"],
+            crianca: ["running", "trail", "Futsal", "futebol", "turf", "casual"],
+            acessorios: ["bolas", "luvas", "meias", "mochilas", "bones", "trail-running", "verao", "outros"],
+            textil: ["homem", "mulher", "crianca", "brama", "outlet"]
+          };
+
+          const atualizarProduto = (alteracoes) => {
+            setJomaImportResult(atual => ({
+              ...atual,
+              produtos: atual.produtos.map((p, i) =>
+                i === index ? { ...p, ...alteracoes } : p
+              )
+            }));
+          };
+
+          return (
+            <div key={produto.reference + index}
+              style={{ border: "1px solid #ddd", borderRadius: 8, padding: 10, marginBottom: 10 }}>
+              <strong>{produto.name}</strong>
+              <div style={{ fontSize: 13, color: "#666", marginTop: 3 }}>
+                Ref.: {produto.reference} · {Number(produto.price).toFixed(2)} €
+              </div>
+
+              <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 9 }}>
+                {produto.images.slice(0, 4).map((imagem, i) => (
+                  <img key={imagem + i} src={imagem}
+                    alt={`Fotografia ${i + 1}`}
+                    style={{ width: 76, height: 76, objectFit: "contain", border: "1px solid #ddd", borderRadius: 5 }} />
+                ))}
+              </div>
+
+              {produto.description && (
+                <p style={{
+                  fontSize: 13,
+                  lineHeight: 1.5,
+                  marginTop: 9,
+                  whiteSpace: "pre-line"
+                }}>
+                  {produto.description}
+                </p>
+              )}
+
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+                <select
+                  value={produto.mainCategory || ""}
+                  onChange={e => atualizarProduto({ mainCategory: e.target.value, subCategory: "" })}
+                  style={{ flex: 1, minWidth: 140 }}>
+                  <option value="">Categoria principal</option>
+                  <option value="homem">Homem</option>
+                  <option value="mulher">Mulher</option>
+                  <option value="crianca">Criança</option>
+                  <option value="acessorios">Acessórios</option>
+                  <option value="textil">Têxtil</option>
+                  <option value="outlet">Outlet</option>
+                  <option value="edicoes-especiais">Edições Especiais</option>
+                </select>
+
+                {produto.mainCategory && (
+                  <select
+                    value={produto.subCategory || ""}
+                    onChange={e => atualizarProduto({ subCategory: e.target.value })}
+                    style={{ flex: 1, minWidth: 140 }}>
+                    <option value="">Sem subcategoria</option>
+                    {(subcategorias[produto.mainCategory] || []).map(sub => (
+                      <option key={sub} value={sub}>{sub}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
+
+              <div style={{ fontSize: 12, color: "#555", marginTop: 8 }}>
+                Tamanhos: {produto.sizes.join(", ") || "Não indicados"}
+              </div>
+
+              {produto.stockBySize?.length > 0 && (
+                <details style={{ marginTop: 6 }}>
+                  <summary style={{ cursor: "pointer", fontSize: 13 }}>
+                    Consultar stock por tamanho ({produto.stockBySize.length})
+                  </summary>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 7 }}>
+                    {produto.stockBySize.map((item, i) => (
+                      <span key={item.size + i}
+                        style={{ border: "1px solid #ddd", borderRadius: 4, padding: "3px 7px", fontSize: 12 }}>
+                        {item.size}: {item.stock}
+                      </span>
+                    ))}
+                  </div>
+                </details>
+              )}
+            </div>
+          );
+        })}
+
+        <p style={{ color: "#b45309", fontSize: 13 }}>
+          Atenção: os produtos ficam publicados na loja após a importação.
+        </p>
+
+        <button type="button" onClick={importarProdutosJoma}
+          disabled={jomaImportLoading || jomaImportResult.produtos.some(p => !p.mainCategory)}>
+          {jomaImportLoading ? "A importar..." : "Importar produtos"}
+        </button>
+
+        {jomaImportResult.produtos.some(p => !p.mainCategory) && (
+          <p style={{ fontSize: 12, color: "#b45309" }}>
+            Escolhe uma categoria principal para cada produto antes de importar.
+          </p>
+        )}
+
+        {jomaImportResult.criados?.length > 0 && (
+          <p style={{ color: "green" }}>Produtos importados: {jomaImportResult.criados.length}</p>
+        )}
+
+        {jomaImportResult.erros?.length > 0 && (
+          <div style={{ color: "red" }}>
+            {jomaImportResult.erros.map((erro, index) => (
+              <p key={index}>{erro.reference}: {erro.message}</p>
+            ))}
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+)}
+{showForm && (
 
           <div className="form">
 
@@ -4052,7 +4354,7 @@ return (
         window.scrollTo({ top: 0, behavior: "smooth" });
       }}
     >
-      ← Voltar à loja
+      ←
     </button>
   )}
 <div className={`products-grid ${category === "all" ? "hide-home-products" : ""}`}>
@@ -5409,7 +5711,7 @@ ${selectedSize ? `Tamanho: ${selectedSize}` : ""}`;
         onClick={() => setActiveInfoModal(null)}
         aria-label="Fechar"
       >
-        ×
+        —”
       </button>
 
       {activeInfoModal === "contacto" && (
@@ -5516,3 +5818,11 @@ ${selectedSize ? `Tamanho: ${selectedSize}` : ""}`;
 
 
 import './categories-posters.css';
+
+
+
+
+
+
+
+
