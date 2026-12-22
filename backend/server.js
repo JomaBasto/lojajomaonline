@@ -10,6 +10,7 @@ import Stripe from "stripe";
 import { randomBytes, createHash } from "node:crypto";
 
 import authRoutes from "./routes/auth.js";
+import importadorRoutes from "./routes/importador.js";
 import {
   sendTestEmail,
   sendCustomerEmail,
@@ -79,6 +80,7 @@ app.use("/webhook", express.raw({ type: "application/json" }));
 app.use(express.json());
 
 app.use("/auth", authRoutes);
+app.use("/admin/importador", importadorRoutes);
 
 // ======================
 // MONGODB
