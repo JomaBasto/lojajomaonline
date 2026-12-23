@@ -1,4 +1,4 @@
-﻿import mongoose from "mongoose";
+import mongoose from "mongoose";
 
 const EncomendaSchema = new mongoose.Schema(
   {
@@ -52,6 +52,8 @@ const EncomendaSchema = new mongoose.Schema(
     reviewInviteSentAt: Date,
     reviewInviteSendingAt: Date,
     reviewInviteError: String,
+    stockDescontado: { type: Boolean, default: false },
+
     stripeSessionId: String,
 
     metodoPagamento: {

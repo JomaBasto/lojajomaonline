@@ -19,6 +19,7 @@ import {
   sendOrderStatusEmail,
 } from "./services/emailService.js";
 import Produto from "./models/Produto.js";
+import { descontarStockEncomenda } from "./services/descontarStockEncomenda.js";
 import User from "./models/User.js";
 import Encomenda from "./models/Encomenda.js";
 import Avaliacao from "./models/Avaliacao.js";
@@ -486,6 +487,14 @@ app.put("/encomendas/:id", verifyToken, isAdmin, async (req, res) => {
     await encomenda.save();
 
     // Uma unica notificacao por atualizacao; a confirmacao de pagamento ja existe.
+    if (estadoMudou && ["Pago", "Paga"].includes(estado)) {
+      try {
+        await descontarStockEncomenda(encomenda._id);
+        console.log("Stock da encomenda atualizado.");
+      } catch (stockErr) {
+        console.error("ERRO AO DESCONTAR STOCK:", stockErr.message);
+      }
+    }
     const estadoParaNotificar = estadoEnvioMudou
       ? estadoEnvio
       : estadoMudou && !["Pago", "Paga"].includes(estado)
@@ -1415,6 +1424,13 @@ app.post(
       encomenda.estado = "Paga";
 
       await encomenda.save();
+
+      try {
+        await descontarStockEncomenda(encomenda._id);
+        console.log("Stock da encomenda atualizado.");
+      } catch (stockErr) {
+        console.error("ERRO AO DESCONTAR STOCK:", stockErr.message);
+      }
 
       console.log("âœ… Encomenda atualizada para Paga");
 

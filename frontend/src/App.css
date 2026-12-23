@@ -4443,7 +4443,7 @@ body {
 @media (max-width: 768px) {
   .back-home-button {
     right: 16px;
-    bottom: 16px;
+    bottom: 95px;
     padding: 11px 17px;
     font-size: 14px;
   }
