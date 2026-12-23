@@ -4989,43 +4989,34 @@ return (
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
 
-        {selectedProduct.sizes?.map((size) => (
+        {selectedProduct.sizes?.map((size) => {
+  const controlaStock = Array.isArray(selectedProduct.stockBySize) && selectedProduct.stockBySize.length > 0;
+  const stockTamanho = controlaStock
+    ? Number(selectedProduct.stockBySize?.find(
+        (item) => String(item.size) === String(size)
+      )?.stock ?? 0)
+    : null;
+  const indisponivel = controlaStock && stockTamanho <= 0;
 
-          <button
-
-            key={size}
-
-            onClick={() => setSelectedSize(size)}
-
-            style={{
-
-              padding: "8px 12px",
-
-              borderRadius: "6px",
-
-              border:
-
-                selectedSize === size
-
-                  ? "2px solid #1d4ed8"
-
-                  : "1px solid #ccc",
-
-              background: selectedSize === size ? "#1d4ed8" : "white",
-
-              color: selectedSize === size ? "white" : "black",
-
-              cursor: "pointer",
-
-            }}
-
-          >
-
-            {size}
-
-          </button>
-
-        ))}
+  return (
+    <button
+      key={size}
+      disabled={indisponivel}
+      onClick={() => setSelectedSize(size)}
+      style={{
+        padding: "8px 12px",
+        borderRadius: "6px",
+        border: selectedSize === size ? "2px solid #1d4ed8" : "1px solid #ccc",
+        background: selectedSize === size ? "#1d4ed8" : "white",
+        color: selectedSize === size ? "white" : "black",
+        cursor: indisponivel ? "not-allowed" : "pointer",
+        opacity: indisponivel ? 0.45 : 1,
+      }}
+    >
+      {size}{controlaStock ? ` \u00B7 ${stockTamanho} dispon\u00EDveis` : ""}
+    </button>
+  );
+})}
 
       </div>
 
