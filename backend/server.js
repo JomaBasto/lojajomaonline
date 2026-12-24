@@ -158,12 +158,14 @@ app.post("/produtos", verifyToken, isAdmin, async (req, res) => {
 app.get("/produtos", async (req, res) => {
   try {
     const produtos = await Produto.find();
-    const todosOrdenados = produtos.length > 0 && produtos.every(
-      p => typeof p.ordem === "number" && Number.isFinite(p.ordem)
-    );
-    if (todosOrdenados) {
-      produtos.sort((a, b) => a.ordem - b.ordem);
-    }
+    produtos.sort((a, b) => {
+      const aTemOrdem = Number.isFinite(a.ordem);
+      const bTemOrdem = Number.isFinite(b.ordem);
+      if (aTemOrdem && bTemOrdem) return a.ordem - b.ordem;
+      if (aTemOrdem) return -1;
+      if (bTemOrdem) return 1;
+      return 0;
+    });
     res.json(produtos);
   } catch (err) {
     res.status(500).json({ error: "Erro ao buscar produtos" });

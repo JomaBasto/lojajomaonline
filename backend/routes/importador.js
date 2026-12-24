@@ -68,11 +68,15 @@ router.post("/lote", async (req, res) => {
           throw new Error("Stock por tamanho inválido.");
         }
 
+        const ultimoProdutoOrdenado = await Produto.findOne({ ordem: { $type: "number" } }).sort({ ordem: -1 }).select("ordem");
+        const proximaOrdem = Number.isFinite(ultimoProdutoOrdenado?.ordem) ? ultimoProdutoOrdenado.ordem + 1 : 0;
+
         produtoCriado = await Produto.create({
           name,
           reference,
           description,
           price,
+          ordem: proximaOrdem,
           images,
           sizes,
           stockBySize,
