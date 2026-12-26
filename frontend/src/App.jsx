@@ -2928,7 +2928,7 @@ return (
     />
   </picture>
 </button>
-<div className="natal-mensagem-alternada"><span className="natal-frase natal-frase-desktop">A JomaBasto deseja a todos um Feliz Natal e um Próspero Ano Novo 2027</span><span className="natal-frase natal-frase-mobile natal-frase-1">A JomaBasto deseja a todos um Feliz Natal</span><span className="natal-frase natal-frase-mobile natal-frase-2">e um Próspero Ano Novo 2027</span></div>
+<div className="natal-mensagem-alternada"><span className="natal-frase natal-frase-desktop">A JomaBasto Deseja a todos os Clientes um Bom ano de 2027</span><span className="natal-frase natal-frase-mobile natal-frase-1">A JomaBasto Deseja a todos os</span><span className="natal-frase natal-frase-mobile natal-frase-2">Clientes um Bom ano de 2027</span></div>
     <section className="colecoes-2027" aria-label="Coleções Joma 2027">
       {ordemColecoes.map(id => {
         const colecao = COLECOES_2027.find(item => item.id === id);
