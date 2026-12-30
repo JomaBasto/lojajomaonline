@@ -1,4 +1,4 @@
-export default async function handler(req, res) {
+﻿export default async function handler(req, res) {
   try {
     const response = await fetch(
       "https://jomabasto-backend.onrender.com/produtos"
@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     const products = await response.json();
 
     if (!Array.isArray(products)) {
-      throw new Error("A API n�o devolveu uma lista de produtos");
+      throw new Error("A API não devolveu uma lista de produtos");
     }
 
     const escapeXml = (value) =>
@@ -22,6 +22,37 @@ export default async function handler(req, res) {
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&apos;");
 
+    const validImageUrls = (images) => {
+      if (!Array.isArray(images)) return [];
+
+      const unique = new Set();
+
+      return images
+        .filter((image) => typeof image === "string")
+        .map((image) => image.trim())
+        .filter((image) => {
+          try {
+            const url = new URL(image);
+
+            if (
+              url.protocol !== "https:" &&
+              url.protocol !== "http:"
+            ) {
+              return false;
+            }
+
+            const normalized = image;
+
+            if (unique.has(normalized)) return false;
+
+            unique.add(normalized);
+            return true;
+          } catch {
+            return false;
+          }
+        });
+    };
+
     const items = products
       .filter((product) => product && product._id && product.name)
       .map((product) => {
@@ -31,10 +62,23 @@ export default async function handler(req, res) {
             ? Number(product.promoPrice)
             : null;
 
-        const image =
-          Array.isArray(product.images) && product.images.length
-            ? product.images[0]
-            : "";
+        const images = validImageUrls(product.images);
+
+        // A primeira imagem válida é a principal.
+        const image = images[0];
+
+        // O Google exige uma imagem principal.
+        if (!image) return "";
+
+        // Até 10 imagens adicionais, sem repetir a principal.
+        const additionalImages = images.slice(1, 11);
+
+        const additionalImageTags = additionalImages
+          .map(
+            (url) =>
+              `      <g:additional_image_link>${escapeXml(url)}</g:additional_image_link>`
+          )
+          .join("\n");
 
         const productUrl =
           `https://www.jomabasto.com/produto/${encodeURIComponent(product._id)}`;
@@ -50,7 +94,13 @@ export default async function handler(req, res) {
       <g:title>${escapeXml(product.name)}</g:title>
       <g:description>${escapeXml(product.description || product.name)}</g:description>
       <g:link>${escapeXml(productUrl)}</g:link>
-      <g:image_link>${escapeXml(image)}</g:image_link>
+      <g:image_link>${escapeXml(image)}</g:image_link>`;
+
+        if (additionalImageTags) {
+          item += `\n${additionalImageTags}`;
+        }
+
+        item += `
       <g:availability>${availability}</g:availability>
       <g:condition>new</g:condition>
       <g:price>${Number.isFinite(price) ? price.toFixed(2) : "0.00"} EUR</g:price>
@@ -66,6 +116,7 @@ export default async function handler(req, res) {
 
         return item;
       })
+      .filter(Boolean)
       .join("");
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -93,4 +144,3 @@ ${items}
     );
   }
 }
-
