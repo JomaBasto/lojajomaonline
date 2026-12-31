@@ -8099,3 +8099,9 @@ body {
     box-sizing: border-box !important;
   }
 }
+/* SEO: esconder os textos adicionais apenas no mobile */
+@media (max-width: 768px) {
+  .seo-home.home-block-seo p {
+    display: none !important;
+  }
+}

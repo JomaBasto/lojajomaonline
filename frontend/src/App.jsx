@@ -2916,7 +2916,7 @@ return (
   }}
 >
   <picture>
-    <source media="(max-width: 768px)" srcSet="/natal-r1000mobile.png" />
+    <source media="(max-width: 768px)" srcSet="/natal-r1000mobile.jpg" />
     <img
       src="/natal-r1000.jpg"
       alt="Bom Natal JomaBasto &mdash; Joma R-1000 Carbon Plate e TR-9 Trail. Ver ofertas."
@@ -2928,7 +2928,7 @@ return (
     />
   </picture>
 </button>
-<div className="natal-mensagem-alternada"><span className="natal-frase natal-frase-desktop">A JomaBasto Deseja a todos os Clientes um Bom ano de 2027</span><span className="natal-frase natal-frase-mobile natal-frase-1">A JomaBasto Deseja a todos os</span><span className="natal-frase natal-frase-mobile natal-frase-2">Clientes um Bom ano de 2027</span></div>
+<div className="natal-mensagem-alternada" style={{display:"flex", flexWrap:"wrap", justifyContent:"center", alignItems:"center", gap:"8px 22px", whiteSpace:"normal", padding:"12px 10px", boxSizing:"border-box"}}><span style={{fontWeight:800, whiteSpace:"normal"}}>15% de desconto em todo o Site</span><span style={{fontWeight:600, whiteSpace:"normal"}}>Código: <strong style={{color:"#a17b32", letterSpacing:"1px"}}>2027JOBASTO15</strong></span></div>
     <section className="colecoes-2027" aria-label="Coleções Joma 2027">
       {ordemColecoes.map(id => {
         const colecao = COLECOES_2027.find(item => item.id === id);
